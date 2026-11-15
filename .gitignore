@@ -1,0 +1,25 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Go compiled files
+*.exe
+*.test
+*.out
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+.next/
+
+# Editor / system files
+.vscode/
+.DS_Store
