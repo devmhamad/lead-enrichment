@@ -23,3 +23,7 @@ dist/
 # Editor / system files
 .vscode/
 .DS_Store
+# Environment variables
+.env
+!.env.example
+/backend/lead-enrichment
