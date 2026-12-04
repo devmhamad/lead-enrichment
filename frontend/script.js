@@ -7,10 +7,13 @@ const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 const results = document.getElementById("results");
 
-const API_URL =
-    window.location.port === "5500"
-        ? "http://127.0.0.1:8080/api/enrich"
-        : "/api/enrich";
+const PROD_API_URL = "https://your-service.onrender.com/api/enrich";
+const IS_LOCAL =
+    window.location.hostname === "127.0.0.1" ||
+    window.location.hostname === "localhost";
+const API_URL = IS_LOCAL
+    ? "http://127.0.0.1:8080/api/enrich"
+    : PROD_API_URL;
 
 // Quick-fill sample buttons
 document.querySelectorAll(".sample-chip").forEach((chip) => {

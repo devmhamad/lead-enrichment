@@ -58,18 +58,20 @@ n8n Workflow (Lead Flow)
    go test -v ./...
    ```
 
-## Production / Hostinger Deployment
+## Deployment (Split: Hostinger + Free Go Host)
 
-Set these in `backend/.env` when deploying behind Nginx/Caddy on a VPS:
+- **Frontend (`frontend/`):** Deploy as a static site on **Hostinger Unlimited Web Hosting** (`leadflow.builtbyhamad.com`). Update `PROD_API_URL` in `frontend/script.js` to your deployed backend URL.
+- **Backend (`backend/`):** Deploy on a free Go/Docker host such as **Render** (Root Directory: `backend`, Docker or Go runtime) with these environment variables:
 
 ```env
-PORT=8080
-BIND_ADDR=127.0.0.1
-ALLOWED_HOSTS=your-domain.com
-ALLOWED_ORIGINS=https://your-domain.com
-FRONTEND_DIR=../frontend
+BIND_ADDR=0.0.0.0
+N8N_WEBHOOK_URL=https://n8n.builtbyhamad.com/webhook/enrich-lead
+N8N_API_KEY=<your-n8n-header-auth-key>
+DATABASE_URL=<your-postgres-url>
+ALLOWED_HOSTS=your-service.onrender.com
+ALLOWED_ORIGINS=https://leadflow.builtbyhamad.com
 APP_USERNAME=admin
-APP_PASSWORD=use-at-least-16-characters-here
+APP_PASSWORD=<at-least-16-characters>
 ```
 
-Point your reverse proxy (HTTPS) to `127.0.0.1:8080`. The Go server serves both the static frontend and `/api/*` from the same origin, keeping `/api/enrich` open for the demo while protecting `/api/leads*`, `/api/companies*`, `/api/stats`, and `/api/enrich/bulk` behind HTTP Basic Auth.
+`/api/enrich` and `/api/health` stay public for the portfolio demo, while `/api/leads*`, `/api/companies*`, `/api/stats`, and `/api/enrich/bulk` are protected by HTTP Basic Auth.
