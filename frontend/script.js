@@ -7,7 +7,7 @@ const loading = document.getElementById("loading");
 const errorBox = document.getElementById("error");
 const results = document.getElementById("results");
 
-const PROD_API_URL = "https://your-service.onrender.com/api/enrich";
+const PROD_API_URL = "https://lead-enrichment-kuls.onrender.com/api/enrich";
 const IS_LOCAL =
     window.location.hostname === "127.0.0.1" ||
     window.location.hostname === "localhost";
