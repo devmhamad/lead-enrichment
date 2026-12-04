@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LeadFlow — Development Documentation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+    <script src="docs.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <nav class="container navigation">
+            <a href="./index.html" class="logo">
+                <span class="logo-dot" aria-hidden="true"></span>
+                LeadFlow
+                <span class="logo-sub">— Personal Project</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="./index.html">Live Demo</a>
+                <a href="./doc.md" download="LeadFlow-Documentation.md">Download Markdown</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="docs-layout">
+
+        <aside class="docs-sidebar">
+            <h2>Contents</h2>
+            <nav id="table-of-contents" aria-label="Documentation contents"></nav>
+        </aside>
+
+        <article class="docs-main">
+
+            <div class="docs-intro">
+                <h1>Development Documentation</h1>
+                <p>
+                    Full project log covering architecture, database schema, n8n workflow logic,
+                    Go backend implementation, testing, and the reasoning behind each decision.
+                </p>
+            </div>
+
+            <div id="docs-content" class="markdown-content">
+                Loading documentation...
+            </div>
+
+        </article>
+
+    </main>
+
+    <footer class="container footer">
+        <span>Built with Go, n8n, PostgreSQL, Prisma, and Oxylabs.</span>
+    </footer>
+
+</body>
+
+</html>

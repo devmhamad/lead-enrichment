@@ -13,26 +13,66 @@ import (
 	"time"
 )
 
+func isAllowedHost(host string, allowed []string) bool {
+	if host == "127.0.0.1" || strings.EqualFold(host, "localhost") {
+		return true
+	}
+	for _, h := range allowed {
+		if strings.EqualFold(host, h) {
+			return true
+		}
+	}
+	return false
+}
+
+func isAllowedOrigin(origin string, allowed []string) bool {
+	if origin == "http://127.0.0.1:5500" || origin == "http://localhost:5500" {
+		return true
+	}
+	for _, o := range allowed {
+		if strings.EqualFold(origin, o) {
+			return true
+		}
+	}
+	return false
+}
+
+func isProtectedRoute(path string) bool {
+	if !strings.HasPrefix(path, "/api/") {
+		return false
+	}
+	return path != "/api/health" && path != "/api/enrich"
+}
+
 func accessProtection(c Config, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, err := net.SplitHostPort(r.Host)
 		if err != nil {
 			host = r.Host
 		}
-		if host != "127.0.0.1" && !strings.EqualFold(host, "localhost") {
-			apiError(w, 403, "invalid_host", "Use the local server address")
+		if !isAllowedHost(host, c.AllowedHosts) {
+			apiError(w, 403, "invalid_host", "Invalid host header")
 			return
 		}
 		if origin := r.Header.Get("Origin"); origin != "" {
 			u, e := url.Parse(origin)
-			if e != nil || u.Scheme != "http" || !strings.EqualFold(u.Host, r.Host) {
+
+			sameOrigin := e == nil &&
+				(u.Scheme == "http" || u.Scheme == "https") &&
+				strings.EqualFold(u.Host, r.Host)
+
+			allowedFrontend := r.URL.Path == "/api/enrich" && isAllowedOrigin(origin, c.AllowedOrigins)
+
+			if !sameOrigin && !allowedFrontend {
 				apiError(w, 403, "invalid_origin", "Cross-origin requests are not allowed")
 				return
 			}
 		}
-		w.Header().Set("Cache-Control", "no-store")
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			w.Header().Set("Cache-Control", "no-store")
+		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		if c.AppPassword != "" {
+		if c.AppPassword != "" && isProtectedRoute(r.URL.Path) {
 			u, p, ok := r.BasicAuth()
 			uh, ph := sha256.Sum256([]byte(u)), sha256.Sum256([]byte(p))
 			eu, ep := sha256.Sum256([]byte(c.AppUsername)), sha256.Sum256([]byte(c.AppPassword))
@@ -125,4 +165,23 @@ func allowEnrichment(w http.ResponseWriter, q *quota, n int) bool {
 		apiError(w, 429, "rate_limit_exceeded", "Enrichment quota exceeded")
 	}
 	return ok
+}
+func corsMiddleware(c Config, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+
+		if origin != "" && isAllowedOrigin(origin, c.AllowedOrigins) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+			w.Header().Add("Vary", "Origin")
+
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }

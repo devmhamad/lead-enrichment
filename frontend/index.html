@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LeadFlow — Personal Project</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header class="header">
+        <nav class="container navigation">
+            <a href="./index.html" class="logo">
+                <span class="logo-dot" aria-hidden="true"></span>
+                LeadFlow
+                <span class="logo-sub">— Personal Project</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="./docs.html">Documentation</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <h1>LeadFlow</h1>
+            <p class="hero-subtitle">An automated lead enrichment tool.</p>
+            <p>
+                I built LeadFlow to explore how much useful information can be gathered from just a name
+                and an email address, while keeping external API usage and costs low.
+            </p>
+            <p>
+                The project uses Go, n8n, PostgreSQL, Prisma, and Oxylabs to validate emails, identify
+                email providers, retrieve company information, and cache results.
+            </p>
+
+            <div class="tech-logos" aria-label="Technologies used">
+                <span class="tech-badge" title="Go">
+                    <svg class="tech-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="4" stroke="#00ADD8" stroke-width="1.8"/>
+                        <path d="M7 12h3.5a2 2 0 1 1-2 2M14.5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" stroke="#00ADD8" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    Go
+                </span>
+
+                <span class="tech-badge" title="n8n">
+                    <svg class="tech-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="5" cy="12" r="2.2" stroke="#EA4B71" stroke-width="1.8"/>
+                        <circle cx="12" cy="7" r="2.2" stroke="#EA4B71" stroke-width="1.8"/>
+                        <circle cx="12" cy="17" r="2.2" stroke="#EA4B71" stroke-width="1.8"/>
+                        <circle cx="19" cy="12" r="2.2" stroke="#EA4B71" stroke-width="1.8"/>
+                        <path d="M7.1 11.1 9.9 8.1M7.1 12.9l2.8 3M14.1 8.1l2.8 3M14.1 15.9l2.8-3" stroke="#EA4B71" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    n8n
+                </span>
+
+                <span class="tech-badge" title="PostgreSQL">
+                    <svg class="tech-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <ellipse cx="12" cy="6.5" rx="7" ry="3" stroke="#336791" stroke-width="1.8"/>
+                        <path d="M5 6.5v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5M5 11.5v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5" stroke="#336791" stroke-width="1.8"/>
+                    </svg>
+                    PostgreSQL
+                </span>
+
+                <span class="tech-badge" title="Prisma">
+                    <svg class="tech-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3 4.5 17.5 12 21l7.5-3.5L12 3Z" stroke="#5A67D8" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M12 3v18" stroke="#5A67D8" stroke-width="1.6"/>
+                    </svg>
+                    Prisma
+                </span>
+
+                <span class="tech-badge" title="Oxylabs">
+                    <svg class="tech-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="7.5" stroke="#10B981" stroke-width="1.8"/>
+                        <circle cx="12" cy="12" r="3" stroke="#10B981" stroke-width="1.8"/>
+                    </svg>
+                    Oxylabs
+                </span>
+
+                <span class="tech-badge" title="JavaScript">
+                    <svg class="tech-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" stroke="#F7DF1E" stroke-width="1.8"/>
+                        <path d="M10.5 10v5.5a1.5 1.5 0 0 1-3 0M16.5 11.2a1.7 1.7 0 0 0-3 .7c0 1.7 3 1.2 3 3a1.7 1.7 0 0 1-3.2.7" stroke="#F7DF1E" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    JavaScript
+                </span>
+            </div>
+        </section>
+
+        <div class="enrichment-layout has-results" id="enrichment-layout">
+
+            <section class="enrichment-card">
+                <div class="card-header">
+                    <div class="card-title-row">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        <h2>Try it out</h2>
+                    </div>
+                    <span class="endpoint-tag">POST /api/enrich</span>
+                </div>
+                <p class="muted">
+                    Enter your name and email below to see the information LeadFlow can retrieve.
+                </p>
+
+                <div class="sample-bar">
+                    <span class="sample-label">Try:</span>
+                    <button type="button" class="sample-chip" data-name="Jane Smith" data-email="jane@stripe.com">
+                        jane@stripe.com
+                    </button>
+                    <button type="button" class="sample-chip" data-name="Alex Rivera" data-email="alex@gmail.com">
+                        alex@gmail.com
+                    </button>
+                </div>
+
+                <form id="enrichment-form">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M5 19.5a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="Your name"
+                                maxlength="255"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="you@company.com"
+                                maxlength="254"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-button" class="primary-btn">
+                        Enrich
+                    </button>
+
+                    <p class="privacy-note">
+                        Submitted information is stored to avoid repeated lookups.
+                    </p>
+                </form>
+
+                <div id="loading" role="status" hidden>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span>Looking up email and company info...</span>
+                </div>
+
+                <div id="error" role="alert" hidden></div>
+            </section>
+
+            <section id="results" aria-live="polite">
+                <div class="results-placeholder">
+                    <div class="card-header">
+                        <div class="card-title-row">
+                            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M7 9h10M7 13h6M7 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            <h2>Results</h2>
+                        </div>
+                    </div>
+                    <p class="muted">Enriched information will appear here.</p>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="prose-grid">
+            <section class="prose-section">
+                <div class="card-title-row">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.86c.6.44 1 1.1 1.1 1.84h4.8c.1-.74.5-1.4 1.1-1.84A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h2>Why I built this</h2>
+                </div>
+                <p>
+                    I became interested in how sales teams collect and manage lead data. I wanted to understand
+                    what goes into building an enrichment tool myself, from validating an email address to
+                    collecting company information and storing it efficiently.
+                </p>
+                <p>
+                    One of my main goals was to avoid relying on paid APIs for every lookup. This led me to
+                    build a caching system and use direct website extraction before falling back to a paid
+                    service.
+                </p>
+            </section>
+
+            <section class="prose-section">
+                <div class="card-title-row">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 3h9l4 4v14H6V3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M15 3v4h4M9 12h6M9 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    <h2>Technical documentation</h2>
+                </div>
+                <p>
+                    I documented the project throughout its development, including the database structure,
+                    workflow logic, backend implementation, testing, and the decisions I made along the way.
+                </p>
+                <a href="./docs.html" class="text-link">
+                    Read the development documentation &rarr;
+                </a>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="container footer">
+        <span>Built with Go, n8n, PostgreSQL, Prisma, and Oxylabs.</span>
+    </footer>
+
+</body>
+
+</html>

@@ -3698,3 +3698,34 @@ LeadFlow now has a functioning application backend that connects the enrichment 
 The backend is ready for local frontend integration.
 
 **Next Stage: Stage 08 — Frontend Dashboard Development.**
+
+---
+
+# Stage 08 — Local Frontend & n8n Workflow Polish
+
+**Status:** In Progress — Local MVP  
+**Last Updated:** December 3, 2026
+
+## 08.1 — Vanilla Frontend Integration
+
+Built a lightweight, zero-dependency frontend (`frontend/index.html`, `frontend/script.js`, `frontend/styles.css`, `frontend/docs.html`, `frontend/docs.js`) wired to the Go backend.
+
+- Connected the enrichment form to `POST http://127.0.0.1:8080/api/enrich`.
+- Added local CORS support in `backend/main.go` and `backend/middleware.go` for `http://127.0.0.1:5500` and `http://localhost:5500` on `/api/enrich`.
+- Rendered lead profile, email domain/provider, enrichment status, and B2B company intelligence using safe DOM construction (`textContent`).
+
+## 08.2 — n8n Workflow Layout & Reliability Polish
+
+Reviewed and updated the **Lead Flow** n8n workflow (`ttFxqYwTzOJp6PzG`) via the n8n MCP server (saved as draft, pending publish):
+
+- **Top-to-bottom canvas layout:** Repositioned all 29 nodes vertically (`y = 0` to `4400`) with the happy path down the center, consumer path on the left, and 4xx/5xx/Oxylabs fallback branches on the right.
+- **Node groups & metadata:** Organized linear stages into 4 groups (`Input Validation`, `DNS MX Lookup`, `Direct HTTP Extraction`, `Oxylabs Fallback`), added a workflow description, and tagged the workflow (`leadflow`, `api`, `enrichment`).
+- **Naming consistency:** Renamed `Respond to Webhook` to `Respond 503: DNS Unavailable`.
+- **Transient-failure retries:** Enabled `retryOnFail` (`maxTries: 2`) on `Fetch Homepage (Free HTTP)`, `Scrape Fallback (Oxylabs JSON)`, and all 5 PostgreSQL nodes.
+- **Direct-HTTP sanitization:** Added `cleanAddress` and `cleanEmail` (and aligned the `instagramUrl` regex) in `Normalize Company Intelligence` so the direct-HTTP path sanitizes JSON-LD output consistently with `Combine and Normalize Intelligence`.
+
+## 08.3 — Next Up
+
+- Publish the updated **Lead Flow** n8n draft after reviewing the canvas.
+- Fix the Basic Auth + `OPTIONS` CORS preflight ordering in `backend/middleware.go` if `APP_USERNAME` / `APP_PASSWORD` are enabled for browser clients.
+- Expand the frontend to surface `/api/stats`, `/api/leads`, `/api/companies`, `/api/leads/export`, and `/api/enrich/bulk`.

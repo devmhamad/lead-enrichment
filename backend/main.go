@@ -19,13 +19,53 @@ import (
 	"github.com/joho/godotenv"
 )
 
-type Config struct{ Port, N8NWebhookURL, N8NAPIKey, DatabaseURL, AppUsername, AppPassword string }
+type Config struct {
+	Port           string
+	BindAddr       string
+	N8NWebhookURL  string
+	N8NAPIKey      string
+	DatabaseURL    string
+	AppUsername    string
+	AppPassword    string
+	AllowedHosts   []string
+	AllowedOrigins []string
+	FrontendDir    string
+}
+
+func splitCSVEnv(key string) []string {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if v := strings.TrimSpace(p); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
 
 func loadConfig() Config {
 	_ = godotenv.Load()
-	c := Config{Port: os.Getenv("PORT"), N8NWebhookURL: os.Getenv("N8N_WEBHOOK_URL"), N8NAPIKey: os.Getenv("N8N_API_KEY"), DatabaseURL: os.Getenv("DATABASE_URL"), AppUsername: os.Getenv("APP_USERNAME"), AppPassword: os.Getenv("APP_PASSWORD")}
+	c := Config{
+		Port:           os.Getenv("PORT"),
+		BindAddr:       strings.TrimSpace(os.Getenv("BIND_ADDR")),
+		N8NWebhookURL:  os.Getenv("N8N_WEBHOOK_URL"),
+		N8NAPIKey:      os.Getenv("N8N_API_KEY"),
+		DatabaseURL:    os.Getenv("DATABASE_URL"),
+		AppUsername:    os.Getenv("APP_USERNAME"),
+		AppPassword:    os.Getenv("APP_PASSWORD"),
+		AllowedHosts:   splitCSVEnv("ALLOWED_HOSTS"),
+		AllowedOrigins: splitCSVEnv("ALLOWED_ORIGINS"),
+		FrontendDir:    strings.TrimSpace(os.Getenv("FRONTEND_DIR")),
+	}
 	if c.Port == "" {
 		c.Port = "8080"
+	}
+	if c.BindAddr == "" {
+		c.BindAddr = "127.0.0.1"
 	}
 	p, err := strconv.Atoi(c.Port)
 	if err != nil || p < 1 || p > 65535 {
@@ -149,15 +189,20 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/health", health(db))
 	mux.HandleFunc("/api/stats", stats(db))
-	mux.HandleFunc("/api/enrich", enrichLead(client, quota))
+	mux.Handle("/api/enrich", corsMiddleware(c, enrichLead(client, quota)))
 	mux.HandleFunc("/api/enrich/bulk", enrichBulk(client, quota))
 	mux.HandleFunc("/api/leads", getLeads(db))
 	mux.HandleFunc("/api/leads/export", exportLeads(db))
 	mux.HandleFunc("/api/leads/{id}", leadDetail(db))
 	mux.HandleFunc("/api/companies", getCompanies(db))
 	mux.HandleFunc("/api/companies/{id}", companyDetail(db))
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { apiError(w, 404, "not_found", "Endpoint not found") })
-	server := &http.Server{Addr: "127.0.0.1:" + c.Port, Handler: requestLog(accessProtection(c, mux)), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 130 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { apiError(w, 404, "not_found", "Endpoint not found") })
+	if c.FrontendDir != "" {
+		mux.Handle("/", http.FileServer(http.Dir(c.FrontendDir)))
+	} else {
+		mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { apiError(w, 404, "not_found", "Endpoint not found") })
+	}
+	server := &http.Server{Addr: c.BindAddr + ":" + c.Port, Handler: requestLog(accessProtection(c, mux)), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 130 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	if c.AppPassword == "" {
 		log.Print("Local development mode: application authentication disabled")
 	}
