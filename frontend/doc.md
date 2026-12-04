@@ -3724,8 +3724,23 @@ Reviewed and updated the **Lead Flow** n8n workflow (`ttFxqYwTzOJp6PzG`) via the
 - **Transient-failure retries:** Enabled `retryOnFail` (`maxTries: 2`) on `Fetch Homepage (Free HTTP)`, `Scrape Fallback (Oxylabs JSON)`, and all 5 PostgreSQL nodes.
 - **Direct-HTTP sanitization:** Added `cleanAddress` and `cleanEmail` (and aligned the `instagramUrl` regex) in `Normalize Company Intelligence` so the direct-HTTP path sanitizes JSON-LD output consistently with `Combine and Normalize Intelligence`.
 
-## 08.3 — Next Up
+## 08.3 — Portfolio UI Polish & Split Deployment
 
-- Publish the updated **Lead Flow** n8n draft after reviewing the canvas.
-- Fix the Basic Auth + `OPTIONS` CORS preflight ordering in `backend/middleware.go` if `APP_USERNAME` / `APP_PASSWORD` are enabled for browser clients.
-- Expand the frontend to surface `/api/stats`, `/api/leads`, `/api/companies`, `/api/leads/export`, and `/api/enrich/bulk`.
+**Updated:** December 4, 2026
+
+- **UI & Docs Viewer:** Updated the frontend (`frontend/index.html`, `frontend/styles.css`, `frontend/docs.html`, `frontend/docs.js`) with a white-and-orange theme, tech-stack SVG badges, a permanent two-column lookup/results layout, and Mermaid diagram rendering for `doc.md`.
+- **Split Deployment Architecture:** Added `backend/Dockerfile` and environment-driven `BIND_ADDR`, `ALLOWED_HOSTS`, `ALLOWED_ORIGINS`, and `FRONTEND_DIR` in `backend/main.go` and `backend/middleware.go`. Kept `/api/enrich` and `/api/health` public for the live demo while protecting `/api/leads*`, `/api/companies*`, `/api/stats`, and `/api/enrich/bulk` with HTTP Basic Auth.
+- **Production Hosting:** Deployed the Go backend on Render (`https://lead-enrichment-kuls.onrender.com`) and the static frontend on Hostinger (`https://leadflow.builtbyhamad.com`).
+
+## 08.4 — Free Enrichment Expansion (Step 1)
+
+Extended the n8n workflow (`ttFxqYwTzOJp6PzG`), Go API (`backend/companies.go`, `backend/leads.go`), and frontend (`frontend/script.js`) to extract six additional fields without adding paid APIs:
+
+- **`is_role_email` (`leads`):** Flags generic role inboxes (`info@`, `sales@`, `support@`, etc.) in `Normalize & Check Syntax`.
+- **`domain_registered_at` (`companies`):** Added an `RDAP Domain Age` HTTP Request node (`rdap.org/domain/...`, 5s timeout, `continueRegularOutput`) on the uncached B2B branch.
+- **`services` (`companies`):** Extracts up to 8 services/offerings from JSON-LD `makesOffer`/`hasOfferCatalog`, headings, and nav links, filtering generic navigation items.
+- **`tech_stack` (`companies`):** Detects platforms and tools (WordPress, Shopify, Webflow, HubSpot, Stripe, PayPal, Klaviyo, Google Analytics, Meta Pixel, etc.) from `script[src]` and `meta[name="generator"]`.
+- **`contact_email` (`companies`):** Extracts `mailto:` links from the homepage, preferring same-domain addresses and skipping `noreply@`/`donotreply@`.
+- **`founded_year` (`companies`):** Parses JSON-LD `foundingDate` first, falling back to a `founded` / `since` / `est.` regex scan.
+- **Safe `jsonb` Upserts:** Updated `Upsert Company` so empty `services` or `tech_stack` arrays do not overwrite previously enriched arrays.
+
