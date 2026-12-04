@@ -647,6 +647,31 @@ input:focus {
     background: #fff7ed;
 }
 
+.role-badge {
+    background: var(--warn-bg);
+    border-color: rgba(161, 98, 7, 0.25);
+    color: var(--warn-fg);
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--fg);
+}
+
 .result-note {
     margin-top: 18px;
     padding: 12px 14px;

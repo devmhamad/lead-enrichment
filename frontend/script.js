@@ -128,6 +128,43 @@ function formatDate(iso) {
     });
 }
 
+function formatDomainAge(iso) {
+    if (!iso) {
+        return null;
+    }
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+    const years = Math.floor((Date.now() - date.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+    const dateStr = date.toLocaleDateString(undefined, {
+        month: "short",
+        year: "numeric"
+    });
+    if (years >= 1) {
+        return `${dateStr} (${years} yr${years === 1 ? "" : "s"})`;
+    }
+    return `${dateStr} (< 1 yr)`;
+}
+
+function addTagList(container, label, items) {
+    if (!Array.isArray(items) || items.length === 0) {
+        return;
+    }
+    const field = createElement("div", "result-field result-field-full");
+    field.appendChild(createElement("span", "field-label", label));
+    const list = createElement("div", "tag-list");
+    items.forEach((item) => {
+        if (typeof item === "string" && item.trim()) {
+            list.appendChild(createElement("span", "tag-pill", item.trim()));
+        }
+    });
+    if (list.children.length > 0) {
+        field.appendChild(list);
+        container.appendChild(field);
+    }
+}
+
 function addField(container, label, value, options = {}) {
     const field = createElement("div", "result-field");
     if (options.fullWidth) {
@@ -189,6 +226,9 @@ function displayResults(data) {
         data.leadType === "b2b" ? "B2B Lead" : "Consumer Lead"
     );
     badges.append(statusBadge, typeBadge);
+    if (lead.isRoleEmail) {
+        badges.appendChild(createElement("span", "result-badge role-badge", "Role Inbox"));
+    }
 
     header.append(title, badges);
     results.appendChild(header);
@@ -293,12 +333,16 @@ function displayResults(data) {
         addField(companyDetails, "Industry", company.industry);
         addField(companyDetails, "Website", company.websiteUrl, { isUrl: true });
         addField(companyDetails, "Phone", company.phone);
-        addField(companyDetails, "Business email", company.businessEmail);
+        addField(companyDetails, "Contact email", company.contactEmail || company.businessEmail);
+        addField(companyDetails, "Founded", company.foundedYear ? String(company.foundedYear) : null);
+        addField(companyDetails, "Domain registered", formatDomainAge(company.domainRegisteredAt));
         addField(companyDetails, "Website technology", company.generator);
         addField(companyDetails, "Extraction method", company.extractionMethod);
         addField(companyDetails, "Company status", company.enrichmentStatus);
         addField(companyDetails, "Last enriched", formatDate(company.lastEnrichedAt));
         addField(companyDetails, "Address", formatAddress(company.address), { fullWidth: true });
+        addTagList(companyDetails, "Services", company.services);
+        addTagList(companyDetails, "Tech stack", company.techStack);
 
         section.appendChild(companyDetails);
         formattedView.appendChild(section);

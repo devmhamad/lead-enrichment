@@ -20,14 +20,15 @@ type SavedLead struct {
 	CompanyID     *int      `json:"companyId"`
 	EmailProvider *string   `json:"emailProvider"`
 	LeadType      string    `json:"leadType"`
+	IsRoleEmail   bool      `json:"isRoleEmail"`
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`
 }
 
-const leadCols = `l.id,l.name,l.email,l.domain,l.company_id,l.email_provider,l.lead_type,l.created_at,l.updated_at`
+const leadCols = `l.id,l.name,l.email,l.domain,l.company_id,l.email_provider,l.lead_type,l.is_role_email,l.created_at,l.updated_at`
 
 func leadFields(l *SavedLead) []any {
-	return []any{&l.ID, &l.Name, &l.Email, &l.Domain, &l.CompanyID, &l.EmailProvider, &l.LeadType, &l.CreatedAt, &l.UpdatedAt}
+	return []any{&l.ID, &l.Name, &l.Email, &l.Domain, &l.CompanyID, &l.EmailProvider, &l.LeadType, &l.IsRoleEmail, &l.CreatedAt, &l.UpdatedAt}
 }
 func pagination(w http.ResponseWriter, r *http.Request) (int, int, bool) {
 	limit, offset := 100, 0
@@ -172,7 +173,7 @@ func exportLeads(db *pgxpool.Pool) http.HandlerFunc {
 			if l.EmailProvider != nil {
 				provider = *l.EmailProvider
 			}
-			out = append(out, []string{strconv.Itoa(l.ID), csvSafe(l.Name), csvSafe(l.Email), csvSafe(l.Domain), company, csvSafe(provider), csvSafe(l.LeadType), l.CreatedAt.Format(time.RFC3339), l.UpdatedAt.Format(time.RFC3339)})
+			out = append(out, []string{strconv.Itoa(l.ID), csvSafe(l.Name), csvSafe(l.Email), csvSafe(l.Domain), company, csvSafe(provider), csvSafe(l.LeadType), strconv.FormatBool(l.IsRoleEmail), l.CreatedAt.Format(time.RFC3339), l.UpdatedAt.Format(time.RFC3339)})
 		}
 		if rows.Err() != nil {
 			dbError(w)
@@ -181,7 +182,7 @@ func exportLeads(db *pgxpool.Pool) http.HandlerFunc {
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		w.Header().Set("Content-Disposition", `attachment; filename="leadflow-leads.csv"`)
 		writer := csv.NewWriter(w)
-		_ = writer.Write([]string{"id", "name", "email", "domain", "company_id", "email_provider", "lead_type", "created_at", "updated_at"})
+		_ = writer.Write([]string{"id", "name", "email", "domain", "company_id", "email_provider", "lead_type", "is_role_email", "created_at", "updated_at"})
 		_ = writer.WriteAll(out)
 	}
 }

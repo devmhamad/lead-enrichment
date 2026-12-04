@@ -8,7 +8,7 @@ import (
 	"net/http"
 )
 
-const companyJSON = `jsonb_build_object('id',c.id,'domain',c.domain,'name',c.company_name,'websiteUrl',c.website_url,'title',c.site_title,'description',c.site_description,'industry',c.industry,'logo',c.logo_url,'linkedinUrl',c.linkedin_url,'facebookUrl',c.facebook_url,'instagramUrl',c.instagram_url,'phone',c.phone,'businessEmail',c.business_email,'address',c.address,'generator',c.website_generator,'extractionMethod',c.extraction_method,'enrichmentStatus',c.enrichment_status,'lastEnrichedAt',c.last_enriched_at,'leadCount',(SELECT count(*) FROM leads l2 WHERE l2.company_id=c.id))`
+const companyJSON = `jsonb_build_object('id',c.id,'domain',c.domain,'name',c.company_name,'websiteUrl',c.website_url,'title',c.site_title,'description',c.site_description,'industry',c.industry,'logo',c.logo_url,'linkedinUrl',c.linkedin_url,'facebookUrl',c.facebook_url,'instagramUrl',c.instagram_url,'phone',c.phone,'businessEmail',c.business_email,'address',c.address,'generator',c.website_generator,'extractionMethod',c.extraction_method,'enrichmentStatus',c.enrichment_status,'services',c.services,'techStack',c.tech_stack,'contactEmail',c.contact_email,'domainRegisteredAt',c.domain_registered_at,'foundedYear',c.founded_year,'lastEnrichedAt',c.last_enriched_at,'leadCount',(SELECT count(*) FROM leads l2 WHERE l2.company_id=c.id))`
 
 func getCompanies(db *pgxpool.Pool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
